@@ -6,6 +6,7 @@
   "play": "https://4t59m4f784-creator.github.io/SMKTRON/simulator.html",
   "image": "docs/fmhub/card.png",
   "color": "#66C5A9",
+  "sounds": "licensed: Bernie Kornowicz (Taijiguy), Leisureland Mellotron recordings, including MkII Violins. The author's May 2021 terms allow free use and exclude commercial for-profit software.",
   "smk37": {
     "install": "https://4t59m4f784-creator.github.io/SMKTRON/install/",
     "guide": "https://4t59m4f784-creator.github.io/SMKTRON/manual/"
