@@ -1,6 +1,6 @@
 # SMKTRON no The Firmware Hub
 
-Auditoria em 3 de dezembro de 2026. Candidato inicial ao catálogo SMK-37 Pro com a release oficial 0.3.0-ml1. O manifesto segue o precedente do FMEL-1. Para enviar, ainda é preciso registrar a saída da ML1 em hardware e confirmar a declaração de direitos do formulário.
+Auditoria em 3 de dezembro de 2026. Candidato inicial ao catálogo SMK-37 Pro com a release oficial 0.3.0-ml1. O manifesto segue o precedente do FMEL-1. Marcus Padrini confirmou o ciclo em hardware a partir da V016 oficial e o retorno à V016. A submissão aguarda aprovação e confirmação da declaração de direitos.
 
 | Requisito | Resultado |
 | --- | --- |
@@ -13,7 +13,7 @@ Auditoria em 3 de dezembro de 2026. Candidato inicial ao catálogo SMK-37 Pro co
 | Distribuição e loader | [Release v0.3.0-ml1](https://github.com/4t59m4f784-creator/SMKTRON/releases/tag/v0.3.0-ml1). Um `.fwsc` Pro de 651.266 bytes, SHA-256 e CRC verificados e entrada `ota.bin` de 7.150 bytes. O instalador oficial recebe o V016 Pro do usuário e também aceita versões SMKTRON reconhecidas. As fitas estão embutidas. |
 | Identidade | `SMK-37 Pro_463` lida do pacote. A fonte indica VID/PID `1209:0001` no app e `1209:0002` no loader. O número lido via SysEx é distinto desses IDs de USB. O verificador público de colisão do Hub aceita apenas nomes `FM-1_`. |
 | Flash e modelos | O app e o loader do build SMK aceitam `0xEB6014` e `0x856014` e recusam `0xB36014` no código. Suporte declarado só para Pro. `Elite_463` tem build experimental, sem instalação e retorno validados em Elite físico. MKE-P37 fica fora. |
-| Teste físico | A ML1 Pro publicada tem os mesmos bytes do pacote aprovado em hardware, com validação de MIDI e performance. A documentação mapeia retorno a V016 e alternativa MM1h, mas falta um log do ciclo físico com origem e destino identificados para preencher o formulário. |
+| Teste físico | Marcus Padrini confirmou a instalação partindo da V016 oficial do Pro e o retorno à V016. A ML1 Pro publicada tem os mesmos bytes do pacote aprovado em hardware, com validação de MIDI e performance documentada na release. |
 | VIBE FM e vídeo | Nenhum alvo nativo VIBE, integração de SDK ou pacote de release VIBE identificado no tag. O WASM do simulador web é próprio. Não foi localizado um vídeo oficial verificável de SMKTRON, campo opcional. |
 | Verificação por e-mail | Pendente. Aguardar o código da submissão específica. |
 
@@ -36,13 +36,13 @@ O [cartão do FMEL-1 para FM-1](https://thefirmwarehub.com/firmware/fmel/) ofere
 | Name of the firmware | SMKTRON |
 | Your name, as it should appear | Marcus Padrini |
 | Your address | Use the email address Marcus chooses for confirmation. |
-| Real-device test | Check after documenting the origin, the exact ML1 package and the return path on the Pro. |
+| Real-device test | Check. Marcus Padrini confirmed installation from stock Pro V016 and return to stock Pro V016 on a physical SMK-37 Pro. |
 | Rights | Check after Marcus confirms the redistribution statement for the sounds in this repository and package. |
 | Which device?, What it is, Which VIBE features, VIBE Box Challenge | Hidden for SMK-37. |
 
-**How you tested it.** Texto para finalizar com base na origem e no destino realmente testados.
+**How you tested it**
 
-> On an M-VAVE SMK-37 Pro [hardware revision / JEDEC ID if known], I installed the published SMKTRON 0.3.0-ml1 package from [tested starting firmware] through [actual installer] and verified SMK-37 Pro_463. I played all four tapes and tested USB/TRS MIDI, pad channel layers, sustain and pitch bend. I then returned to [tested destination and version] via [actual return path].
+> I installed SMKTRON from stock V016 firmware on a physical M-VAVE SMK-37 Pro. I then restored stock V016 on the same unit and confirmed that the return worked.
 
 **Anything Sven should know**
 
@@ -50,7 +50,7 @@ O [cartão do FMEL-1 para FM-1](https://thefirmwarehub.com/firmware/fmel/) ofere
 
 ## Concluir
 
-1. Documente o ciclo físico da ML1 no Pro, incluindo a saída da versão, e confirme a declaração de direitos dos materiais distribuídos. O instalador experimental Elite fica fora do catálogo até teste físico com instalação e retorno.
+1. Use a confirmação de Marcus para preencher o teste físico do Pro e confirme a declaração de direitos dos materiais distribuídos. O instalador experimental Elite fica fora do catálogo até teste físico de instalação e retorno.
 2. Após aprovação, confira os gatilhos atuais e integre os arquivos na branch padrão. Com o diff atual, `release-smktron.yml` só recebe pushes para `main` com alteração de `RELEASE.json` ou do próprio YAML. `pages.yml` observa `web/**` e seu YAML. Importação, captura de telas e instalador SMKSTAGE têm gatilhos por caminho que não coincidem com `fmhub.json` ou `docs/fmhub/**`. Não combine o commit com esses caminhos. Rode o [validador do manifesto](https://thefirmwarehub.com/kb/#fmhub) depois da integração.
 3. Com autorização para enviar, abra o formulário, selecione SMK-37 e use os campos acima, preenchidos com os dados confirmados. Abra o link de confirmação enviado pelo Hub. Adicione o código recebido à raiz de `fmhub.json` como `verify` na branch padrão em commit isolado. Preserve o link privado da página de status.
 4. Use **Check again** e acompanhe a resposta. Confira o destino do botão Install, o modelo Pro, a imagem, o simulador e a versão no catálogo de teste. O reenvio para o mesmo repositório atualiza o cadastro. Após listagem, o código pode ser removido.
