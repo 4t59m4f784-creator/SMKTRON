@@ -1,0 +1,13 @@
+{
+  "what": "A tape-keyboard instrument with flute, choir, cello and violin tapes. Blend two sounds, play chord pads, and shape performances with granular textures, tape wear, rotary speaker, echo and reverb. A separate MIDI mode controls external instruments.",
+  "author": "Marcus Padrini",
+  "kinds": ["synth"],
+  "devices": ["m-vave-smk-37-pro"],
+  "play": "https://4t59m4f784-creator.github.io/SMKTRON/simulator.html",
+  "image": "docs/fmhub/card.png",
+  "color": "#66C5A9",
+  "smk37": {
+    "install": "https://4t59m4f784-creator.github.io/SMKTRON/install/",
+    "guide": "https://4t59m4f784-creator.github.io/SMKTRON/manual/"
+  }
+}
