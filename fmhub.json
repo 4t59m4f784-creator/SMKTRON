@@ -10,5 +10,6 @@
   "smk37": {
     "install": "https://4t59m4f784-creator.github.io/SMKTRON/install/",
     "guide": "https://4t59m4f784-creator.github.io/SMKTRON/manual/"
-  }
+  },
+  "verify": "hub-0a6bd723"
 }
