@@ -9,6 +9,11 @@ Object.assign(dictionary, {
  "O firmware é gratuito. O apoio é opcional.": "The firmware is free. Support is optional.",
  "Pague um café": "Buy me a coffee"
 });
+Object.assign(dictionary, {
+  "O novo reverb Plate de 32 bits tem mais margem para preservar os picos de áudio em acordes fortes, notas agudas e timbres em layer.": "The new 32-bit Plate reverb has more headroom to preserve audio peaks in loud chords, high notes and layered sounds.",
+  "Durante a gravação do firmware, a tela do teclado exibe a logo do SMKTRON, o nome de Marcus Padrini e uma barra de progresso com a porcentagem concluída. Mantenha o cabo conectado até o teclado reiniciar.": "While the firmware is being written, the keyboard displays the SMKTRON logo, Marcus Padrini’s name and a progress bar with the percentage complete. Keep the cable connected until the keyboard restarts.",
+  "Ver notas da versão": "View release notes"
+});
 let language='pt';try{language=localStorage.getItem('smktron-language')||(navigator.language.startsWith('pt')?'pt':'en')}catch{}
 export function translate(text,lang=language){
  if(lang!=='en')return text;
