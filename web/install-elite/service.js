@@ -2,7 +2,7 @@
 import {Updater} from '../install/protocol.js';
 import {productOf,logicalImage,filesOk} from '../install/package.js';
 export const PINS=Object.freeze({
- rc:Object.freeze({name:'SMKTRON 0.3.0-elite1',product:'SMK-37 Elite_463',size:651270,sha:'4e78c864ea788298c81b14ee6ed68d70b2d3249cc7094b91191b59201b9684f4',url:'./firmware/smktron-0.3.0-elite1.fwsc'}),
+ rc:Object.freeze({name:'SMKTRON 0.3.1',product:'SMK-37 Elite_463',size:655006,sha:'eacf558bce6f6410576fcc4d4b67066c9a7acdd1b828642e8d8169d9a8cde068',url:'./firmware/smktron-0.3.1-elite.fwsc'}),
  stock:Object.freeze({name:'M-VAVE V016',product:'SMK-37 Elite_016',size:705236,sha:'b2ee38abfef3ae922e4eecdb8a551e14345300ae6f270265feacd33b6ef99cb6'})
 });
 export const PENDING='smktron.installer.elite1.pending.v1';

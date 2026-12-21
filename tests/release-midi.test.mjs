@@ -4,7 +4,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const manifest=JSON.parse(readFileSync('web/install/manifest.json'));
 test('approved package, source, manifest and installer agree; model/resume checks remain enforced',async()=>{
  const {PINS,validate,modeFor,readPending}=await import('../web/install/service.js');const raw=readFileSync('web/install/'+PINS.rc.url);
- assert.equal(sha(raw),'8b975a1f38fb09727e697107603680325cb5bcca2a90807ef46d62e683a1b16f');assert.equal(sha(raw),manifest.firmware_sha256);assert.equal(manifest.hardware_tested,true);assert.equal((await validate(raw,'rc')).product,'SMK-37 Pro_463');
+ assert.equal(sha(raw),'c31835f873ec6569b5f9c9be9324cc82f19cbb3d6a42e5966cbfe9ad0bf3baf3');assert.equal(sha(raw),manifest.firmware_sha256);assert.equal(manifest.hardware_tested,false);assert.equal(manifest.plate_hardware_tested,true);assert.equal(manifest.loader_hardware_tested,false);assert.equal(manifest.user_approved,true);assert.equal((await validate(raw,'rc')).product,'SMK-37 Pro_463');
  for(const n of[16,453,458,459,460,461,462,463])assert.equal(modeFor('rc',{model:'SMK-37 Pro',text:'SMK-37 Pro_'+String(n).padStart(3,'0')},null),'install');
  for(const model of['FM-1','SMK-37 Elite','MKE-P37'])assert.throws(()=>modeFor('rc',{model,text:model+'_016'},null));
  assert.throws(()=>modeFor('rc',{model:'ota-SMK-37 Pro',text:'ota-SMK-37 Pro_900'},null));assert.equal(modeFor('rc',{model:'ota-SMK-37 Pro',text:'ota-SMK-37 Pro_900'},{kind:'rc',source:'SMK-37 Pro_453'}),'resume');assert.equal(readPending({getItem:()=>'{"kind":"rc","sha":"wrong"}'}),null);

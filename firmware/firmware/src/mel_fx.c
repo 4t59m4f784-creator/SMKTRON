@@ -323,10 +323,10 @@ trails:
 #if SMKTRON_PLATE
         if (ovp_rev_active) {
             /* Preserve FX bypass trails: mute only the new input, keep the tank running. */
-            in=(ovp_sat16((l+r)>>1)*wetf)>>15;
+            in=ovp_mul(ovp_knee((l+r)>>1,32767,32768),wetf);
             ovp_rev_tick(plate_mix ? in : 0);
-            l+=((ovp_rv_yl*(plate_mix>>8))>>8)+((ovp_rv_yl*(plate_mix&255))>>16);
-            r+=((ovp_rv_yr*(plate_mix>>8))>>8)+((ovp_rv_yr*(plate_mix&255))>>16);
+            l+=ovp_return(ovp_rv_yl,plate_mix);
+            r+=ovp_return(ovp_rv_yr,plate_mix);
         }
 #else
         /* REVERB */
@@ -356,8 +356,13 @@ trails:
             r += ((wr >> 4) * (rmix >> 2)) >> 10;
         }
 #endif
+#if SMKTRON_PLATE
+        out[2u * i] += ovp_bus(l, plate_mix);
+        out[2u * i + 1u] += ovp_bus(r, plate_mix);
+#else
         out[2u * i] += sat(l);                  /* the limiter: untouched up to 0.6 of full scale, then round */
         out[2u * i + 1u] += sat(r);
+#endif
     }
     if (0) fxv_vib += vinc * n;             /* (the screen's vibrato keeps its rate) */
     if(!right)tape[1]=tape[0];

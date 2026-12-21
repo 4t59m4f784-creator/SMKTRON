@@ -1,22 +1,22 @@
 {
-  "version": "0.3.0-ml1",
+  "version": "0.3.1",
   "product": "SMK-37 Pro_463",
-  "firmware_sha256": "8b975a1f38fb09727e697107603680325cb5bcca2a90807ef46d62e683a1b16f",
-  "firmware_bytes": 651266,
-  "app_bytes": 603060,
+  "firmware_sha256": "c31835f873ec6569b5f9c9be9324cc82f19cbb3d6a42e5966cbfe9ad0bf3baf3",
+  "firmware_bytes": 655006,
+  "app_bytes": 603848,
   "app_limit": 619520,
-  "hardware_tested": true,
+  "hardware_tested": false,
   "midi_transport_hardware_tested": true,
   "midi_transport_base": "ML1 / 463",
   "midi_sectors": [
     "0xA2000",
     "0xA3000"
   ],
-  "base": "GR3 / MM1a controller",
-  "source": "https://github.com/4t59m4f784-creator/SMKTRON/releases/download/v0.3.0-ml1/SMKTRON-0.3.0-ml1-source.zip",
-  "rollback": "https://github.com/4t59m4f784-creator/SMKTRON/releases/tag/v0.3.0-mm1h",
-  "app_free": 16460,
-  "status": "official-user-approved",
+  "base": "0.3.0-ml1 + Plate 32",
+  "source": "https://github.com/4t59m4f784-creator/SMKTRON/releases/download/v0.3.1/SMKTRON-0.3.1-source.zip",
+  "rollback": "https://github.com/4t59m4f784-creator/SMKTRON/releases/tag/v0.3.0-ml1",
+  "app_free": 15672,
+  "status": "official",
   "user_approved": true,
   "accepted_origins": [
     "SMK-37 Pro_016",
@@ -47,5 +47,41 @@
   "pitch_bend_hardware_tested": true,
   "source_smksynth": "752c785bb4a3805add097dcde3b6e19000476f4a",
   "midi_layers_hardware_tested": true,
-  "approval_date": "2026-11-18"
+  "approval_date": "2026-12-21",
+  "loader_hardware_tested": false,
+  "plate_bits": 32,
+  "loader_bytes": 10890,
+  "pool_bytes": 316300,
+  "approval_scope": "Plate 32 on Pro (0.3.1-p32), approved for promotion. New LCD loader tested in software only.",
+  "approved_dsp_sha256": "44d926e77b3f8e1822a507e1a9c76104d4986235eea349899212f618e65771b3",
+  "approved_candidate_sha256": "e75463bea057048bf3f2dd1260314f72478899f1bb4f10022ca89c92b2007cf9",
+  "plate_hardware_tested": true,
+  "elite": {
+    "version": "0.3.1",
+    "product": "SMK-37 Elite_463",
+    "status": "published-experimental",
+    "hardware_tested": false,
+    "base": "0.3.0-ml1 + Plate 32",
+    "base_commit": "bbd8b850369268ee02ec745574c7e001648d5605",
+    "firmware_sha256": "eacf558bce6f6410576fcc4d4b67066c9a7acdd1b828642e8d8169d9a8cde068",
+    "firmware_bytes": 655006,
+    "app_bytes": 603856,
+    "app_limit": 619520,
+    "accepted_origins": [
+      "SMK-37 Elite_016",
+      "SMK-37 Elite_463"
+    ],
+    "stock": {
+      "product": "SMK-37 Elite_016",
+      "size": 705236,
+      "sha": "b2ee38abfef3ae922e4eecdb8a551e14345300ae6f270265feacd33b6ef99cb6"
+    },
+    "app_free": 15664,
+    "source": "https://github.com/4t59m4f784-creator/SMKTRON/releases/download/v0.3.1/SMKTRON-0.3.1-source.zip",
+    "loader_hardware_tested": false,
+    "plate_bits": 32,
+    "loader_bytes": 10890,
+    "pool_bytes": 316300,
+    "plate_hardware_tested": false
+  }
 }

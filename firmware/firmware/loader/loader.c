@@ -36,6 +36,28 @@
 #include "../src/libc.c"
 #include "../src/usb.c"
 
+#if BOARD_SMK37
+/* Both boards have 240 x 240 panels. lcd.c selects the correct SPI pins
+ * and initialization sequence at compile time. No pad LED frames here. */
+#define fm1_irq_off() ((void)0)
+#define fm1_irq_on() ((void)0)
+#include "fm1_lcd_hw.h"
+#include "../src/lcd.c"
+/* A stalled LCD must not hold up USB recovery. Stop drawing on SPI timeout. */
+static void loader_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t colour)
+{
+    if (!fm1_lcd_timeouts) lcd_fill(x, y, w, h, colour);
+}
+#define lcd_fill loader_fill
+#include "ldr_screen.c"
+#undef lcd_fill
+
+#else
+#define ldr_screen() ((void)0)
+#define ldr_bar(done,total) ((void)0)
+#define ldr_anim(ms) ((void)0)
+#define ldr_failed() ((void)0)
+#endif
 static uint32_t ldr_ms(void)   /* monotonic ms; survives the TIMER4 wrap (178.9 s) */
 {
     static uint32_t last, acc, ms;
@@ -86,7 +108,12 @@ static void ldr_record_clear(void)
     fm1_updata_parm_clear();                        /* CRC 0: the SPL ignores it on a warm reset */
 }
 static int ldr_flash_known(void) { return FL_JEDEC_OK(fl_jedec_ram()); }   /* as the app (project.c) */
-static void ldr_progress(uint32_t done, uint32_t total) { (void)done; (void)total; ldr_poll(); }
+static void ldr_progress(uint32_t done, uint32_t total)
+{
+    /* Commit and verify the final data before showing 100%. */
+    if (total) ldr_bar(done < total ? done : total - 1u, total);
+    ldr_poll();
+}
 #include "ldr_core.c"
 
 extern uint32_t _bss_start[], _bss_end[];
@@ -94,11 +121,14 @@ extern uint32_t _bss_start[], _bss_end[];
 void ldr_main(void)
 {
     fm1_wdt_arm(0x0D);                              /* ~8 s, fed by ldr_poll */
+    ldr_screen();                                   /* before USB (Skiff): the panel's ~0.3 s init, then USB */
+    fm1_wdt_feed();
     fm1_time_init();
     usb_start();
     for (;;) {
         ldr_poll();
         usb_retry(ldr_ms());
+        ldr_anim(ldr_ms());                         /* the waiting light (ldr_screen.c) */
         if (usb.uboot_req) {                        /* soft key: mask-ROM UBOOT, as in Felucca */
             usb_detach();
             fm1_delay_ms(30);
@@ -109,12 +139,14 @@ void ldr_main(void)
             int rc;
             usb.ota_req = 0;
             rc = ldr_session();
+            if (rc == 0) ldr_bar(1u, 1u);
             if (rc == 0 || rc == LDR_EFLASH) {      /* done, or another flash chip: the old firmware again */
                 fm1_delay_ms(200);                  /* the "success" reply leaves */
                 usb_detach();
                 fm1_delay_ms(30);
                 fm1_core_reset();                   /* the SPL boots the new app */
             }
+            ldr_failed();                           /* (the host may try again) */
         }
     }
 }

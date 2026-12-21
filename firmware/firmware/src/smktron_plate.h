@@ -2,7 +2,7 @@
  * Plate DSP derived from zvenson/OberVave obv_fx.h, Copyright (C) 2026 zvenson.
  * Upstream commit 7e1ccf9ca9e96a14a961e48ea8fe6efa907422df.
  * Jon Dattorro's 1997 figure-of-eight plate. SMKTRON integration: reverb only,
- * full 44100 Hz, upstream int16 lines, coefficient/tap/modulation arithmetic.
+ * full 44100 Hz, P32 experiment for SMK-37 Pro. Original signal scale, wider lines.
  * Source and attribution: experiments/violins-plate/UPSTREAM.md.
  */
 #define REV_DIV 1u
@@ -22,11 +22,44 @@
 #define RV_D4 RVL(3163)
 #define REV_N (REV_PRE_N + RV_IN1 + RV_IN2 + RV_IN3 + RV_IN4 + RV_AP1 + 16u + RV_D1 + RV_AP2 + RV_D2 + RV_AP3 + 16u + RV_D3 + RV_AP4 + RV_D4)
 #define RV_BW (REV_DIV == 2u ? 24000 : 16700)   /* the input's one-pole: ~5 kHz either way */
-typedef struct { int16_t *b; uint32_t len, w; } ovp_line_t;   /* w: where the next sample goes */
-static int16_t ovp_fx_mem[REV_N] __attribute__((section(".pool")));
+typedef struct { int32_t *b; uint32_t len, w; } ovp_line_t;   /* w: where the next sample goes */
+static int32_t ovp_fx_mem[REV_N] __attribute__((section(".pool")));
 static uint32_t ovp_fx_used;
 
-static inline int32_t ovp_sat16(int32_t v) { return v > 32767 ? 32767 : v < -32767 ? -32767 : v; }
+/* 41,549 Q15 words including pre-delay. The seven taps fit a signed
+ * 32-bit sum at this bound. Widen BEFORE multiplying, not after. */
+#define OVP_LIMIT 4000000   /* Same fixed-point safety bound as DRIVE on this chip. */
+_Static_assert(sizeof ovp_fx_mem == 166196u, "check Plate pool budget");
+static inline int32_t ovp_mul(int32_t x, int32_t g)
+{
+    return (int32_t)(((int64_t)x * g) >> 15);
+}
+/* Linear below knee. Bounded soft shoulder on peaks only.
+ * The largest room is 32768. The numerator fits in uint32_t. */
+static inline int32_t ovp_knee(int32_t x, int32_t knee, uint32_t room)
+{
+    if (x >= -knee && x <= knee) return x;
+    uint32_t mag = x < 0 ? 0u - (uint32_t)x : (uint32_t)x;
+    uint32_t den = room + (mag - (uint32_t)knee);
+    int32_t y = knee + (int32_t)(room - (room * room + den / 2u) / den);
+    return x < 0 ? -y : y;
+}
+static inline int32_t ovp_return(int32_t tap, int32_t mix)
+{
+    /* Keep both ML1 truncations through a mix ramp. */
+    return (int32_t)((((int64_t)tap * (mix >> 8)) >> 8)
+                   + (((int64_t)tap * (mix & 255)) >> 16));
+}
+static inline int32_t ovp_bus(int32_t x, int32_t mix)
+{
+    /* Preserve the tape curve, including all the dry path. Continue
+     * beyond the last LUT point instead of jumping to a flat rail. */
+    if (!mix || (x > -65536 && x < 65536)) return sat(x);
+    uint32_t mag = x < 0 ? 0u - (uint32_t)x : (uint32_t)x;
+    int32_t start = MEL_SAT[256];
+    int32_t y = ovp_knee(start + (int32_t)((mag - 65536u) >> 8), start, 32767u - start);
+    return x < 0 ? -y : y;
+}
 static void ovp_line_init(ovp_line_t *l, uint32_t len) { l->b = ovp_fx_mem + ovp_fx_used; l->len = len; l->w = 0; ovp_fx_used += len; }
 static inline __attribute__((always_inline)) int32_t ovp_line_read(const ovp_line_t *l, uint32_t back)   /* 1 <= back <= len */
 {
@@ -36,13 +69,13 @@ static inline __attribute__((always_inline)) int32_t ovp_line_read(const ovp_lin
 }
 static inline __attribute__((always_inline)) void ovp_line_write(ovp_line_t *l, int32_t v)
 {
-    l->b[l->w] = (int16_t)ovp_sat16(v);
+    l->b[l->w] = v > OVP_LIMIT ? OVP_LIMIT : v < -OVP_LIMIT ? -OVP_LIMIT : v;
     if (++l->w >= l->len) l->w = 0;
 }
 /* Dattorro's allpass: the line holds the inner node, the output is tapped from it. g Q15, signed */
 static inline __attribute__((always_inline)) int32_t ovp_ap_step(ovp_line_t *l, int32_t in, int32_t g)
 {
-    int32_t d = ovp_line_read(l, l->len), v = in - ((d * g) >> 15);
+    int32_t d = ovp_line_read(l, l->len), v = in - ovp_mul(d, g);
     ovp_line_write(l, v);
     return d + (int32_t)(((int64_t)v * g) >> 15);
 }
@@ -50,8 +83,8 @@ static inline __attribute__((always_inline)) int32_t ovp_ap_step(ovp_line_t *l, 
 static inline __attribute__((always_inline)) int32_t ovp_ap_mod(ovp_line_t *l, int32_t in, int32_t g, uint32_t base, int32_t e)
 {
     uint32_t back = (uint32_t)((int32_t)base + (e >> 8));
-    int32_t f = e & 255, a = ovp_line_read(l, back), b = ovp_line_read(l, back + 1u), d = a + (((b - a) * f) >> 8), v;
-    v = in - ((d * g) >> 15);
+    int32_t f = e & 255, a = ovp_line_read(l, back), b = ovp_line_read(l, back + 1u), d = a + (int32_t)(((int64_t)(b - a) * f) >> 8), v;
+    v = in - ovp_mul(d, g);
     ovp_line_write(l, v);
     return d + (int32_t)(((int64_t)v * g) >> 15);
 }
@@ -97,26 +130,26 @@ static inline void ovp_rev_tick(int32_t in)
     ovp_rv_ph2 += 68174u * REV_DIV;
     ovp_line_write(&ovp_rv_pre, in);
     x = ovp_line_read(&ovp_rv_pre, ovp_plate_pre);
-    ovp_rv_lp_in += ((x - ovp_rv_lp_in) * RV_BW) >> 15;
+    ovp_rv_lp_in += ovp_mul(x - ovp_rv_lp_in, RV_BW);
     x = ovp_ap_step(&ovp_rv_in[0], ovp_rv_lp_in, 24576);
     x = ovp_ap_step(&ovp_rv_in[1], x, 24576);
     x = ovp_ap_step(&ovp_rv_in[2], x, 20480);
     x = ovp_ap_step(&ovp_rv_in[3], x, 20480);
     /* left half, fed by the right's end */
-    a = x + ((ovp_line_read(&ovp_rv_d4, RV_D4) * dec) >> 15);
+    a = x + ovp_mul(ovp_line_read(&ovp_rv_d4, RV_D4), dec);
     a = ovp_ap_mod(&ovp_rv_ap1, a, -22938, RV_AP1, e1);
     ovp_line_write(&ovp_rv_d1, a);
     b = ovp_line_read(&ovp_rv_d1, RV_D1);
-    ovp_rv_lpl += ((b - ovp_rv_lpl) * dk) >> 15;
-    b = ovp_ap_step(&ovp_rv_ap2, (ovp_rv_lpl * dec) >> 15, 16384);
+    ovp_rv_lpl += ovp_mul(b - ovp_rv_lpl, dk);
+    b = ovp_ap_step(&ovp_rv_ap2, ovp_mul(ovp_rv_lpl, dec), 16384);
     ovp_line_write(&ovp_rv_d2, b);
     /* right half, fed by the left's end */
-    a = x + ((ovp_line_read(&ovp_rv_d2, RV_D2) * dec) >> 15);
+    a = x + ovp_mul(ovp_line_read(&ovp_rv_d2, RV_D2), dec);
     a = ovp_ap_mod(&ovp_rv_ap3, a, -22938, RV_AP3, e2);
     ovp_line_write(&ovp_rv_d3, a);
     b = ovp_line_read(&ovp_rv_d3, RV_D3);
-    ovp_rv_lpr += ((b - ovp_rv_lpr) * dk) >> 15;
-    b = ovp_ap_step(&ovp_rv_ap4, (ovp_rv_lpr * dec) >> 15, 16384);
+    ovp_rv_lpr += ovp_mul(b - ovp_rv_lpr, dk);
+    b = ovp_ap_step(&ovp_rv_ap4, ovp_mul(ovp_rv_lpr, dec), 16384);
     ovp_line_write(&ovp_rv_d4, b);
     /* the output taps (the paper's), x 0.6 */
     a = ovp_line_read(&ovp_rv_d3, RVL(266)) + ovp_line_read(&ovp_rv_d3, RVL(2974)) - ovp_line_read(&ovp_rv_ap4, RVL(1913)) + ovp_line_read(&ovp_rv_d4, RVL(1996))

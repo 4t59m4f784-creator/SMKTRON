@@ -45,15 +45,20 @@ int main(void)
     check("the RAM driver's own net (FL_PROTECTED) covers every protected sector", leak_guard == 0);
     check("USRFLASH 0xC2000-0xEAFFF (the stock mapping, its marker 0xEA000): never writable by MEL", usr == 0 &&
           !FL_GUARD(0xEA000u, 0x1000u) && !FL_GUARD(0xEAF00u, 0x100u));
-    check("the app may write settings, owner, OTA and optional two scene sectors", allowed ==
+    check("exact app sector count including chords, MIDI maps, scenes, settings, owner and OTA", allowed ==
 #if SMKTRON_SCENES
-          9u);
+          13u);
     check("scene sectors are exactly two VM sectors, separate from boot and owner",
           SCENES_AT==0x9E000u && SCENES_END==0xA0000u && FL_GUARD(SCENES_AT,4096u) && FL_GUARD(SCENES_AT+4096u,4096u) &&
-          !FL_GUARD(SCENES_END,4096u) && !FL_GUARD(SCENES_AT-1u,4096u) && !FL_GUARD(SCENES_END-1u,2u));
+          SCENES_END==CHORDS_AT && !FL_GUARD(SCENES_AT-1u,4096u) && !FL_GUARD(SCENES_END-1u,2u));
 #else
-          7u);
+          11u);
 #endif
+    check("two chord sectors then two MIDI map sectors, no cross-bank writes",
+          CHORDS_AT==0xA0000u && CHORDS_END==MIDI_MAP_AT && MIDI_MAP_AT==0xA2000u && MIDI_MAP_END==0xA4000u &&
+          FL_GUARD(CHORDS_AT,4096u) && FL_GUARD(CHORDS_AT+4096u,4096u) &&
+          FL_GUARD(MIDI_MAP_AT,4096u) && FL_GUARD(MIDI_MAP_AT+4096u,4096u) &&
+          !FL_GUARD(CHORDS_END-1u,2u) && !FL_GUARD(MIDI_MAP_END-1u,2u) && !FL_GUARD(MIDI_MAP_END,4096u));
     check("straddling ranges refused: 0xBF000+0x2000, 0x9C000+0x2000, 0x9D000+0x2000, 0x3000+0x2000",
           !FL_GUARD(0xBF000u, 0x2000u) && !FL_GUARD(0x9C000u, 0x2000u) && !FL_GUARD(0x9D000u, 0x2000u) &&
           !LDR_RANGE_OK(0xBF000u, 0x2000u) && !LDR_RANGE_OK(0x3000u, 0x2000u) && FL_PROTECTED(0xBF000u, 0x2000u));

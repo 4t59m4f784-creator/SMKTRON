@@ -156,7 +156,7 @@ static void lcd_init(void)
     lcd_cmd(0x29);
 }
 
-#if BOARD_SMK37
+#if BOARD_SMK37 && !defined(FELUCCA_LOADER)
 /* The 16 RGB pads (SMK-37 Pro): WS2812-class LEDs on SPI1 group B (PC10), one SPI byte per
  * LED bit (0xF0 = 1, 0xC0 = 0, MSB first, GRB), 250 zero bytes of reset first (~300 us; the
  * stock firmware's 36 bytes = 43 us are too short for newer WS2812 parts: a glitch on PC10 at the

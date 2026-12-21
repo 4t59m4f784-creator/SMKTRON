@@ -9,10 +9,10 @@ const raw=readFileSync('web/install-elite/'+PINS.rc.url), sha=b=>createHash('sha
 const id=text=>({text,model:text.split('_')[0],version:Number(text.split('_')[1])});
 const pending=(kind,source)=>({kind,source,sha:PINS[kind].sha});
 const storage=initial=>{const data=new Map(initial?[[PENDING,JSON.stringify(initial)]]:[]);return {getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}};
-test('Elite package pins, source model and manifest agree; official Pro pin stays unchanged',async()=>{
+test('Elite package pins, source model and manifest agree; separate Pro package matches release',async()=>{
  const m=JSON.parse(readFileSync('web/install-elite/manifest.json'));
  assert.equal((await validate(raw,'rc')).product,'SMK-37 Elite_463');assert.equal(m.firmware_sha256,sha(raw));assert.equal(m.firmware_bytes,raw.length);assert.equal(m.hardware_tested,false);
- const {PINS:pro}=await import('../web/install/service.js');assert.equal(pro.rc.sha,'8b975a1f38fb09727e697107603680325cb5bcca2a90807ef46d62e683a1b16f');
+ const {PINS:pro}=await import('../web/install/service.js');assert.equal(pro.rc.sha,'c31835f873ec6569b5f9c9be9324cc82f19cbb3d6a42e5966cbfe9ad0bf3baf3');
  await assert.rejects(validate(readFileSync('web/install/'+pro.rc.url),'rc'));const bad=Buffer.from(raw);bad[22000]^=1;await assert.rejects(validate(bad,'rc'));
 });
 test('only known Elite sources and correct recovery operation are enabled',()=>{
@@ -49,6 +49,6 @@ test('real Elite V016 validated; install guard and repeated resume preserve orig
 });
 test('standalone test page links resolve and no stock firmware is distributed',()=>{
  const h=readFileSync('web/install-elite/index.html','utf8');assert(h.includes('noindex,nofollow,noarchive'));assert(h.includes('ainda não validados'));assert(!h.includes('SMK-37 Pro_016'));
- for(const m of h.matchAll(/(?:href|src)="([^"]+)"/g)){const u=m[1].split('#')[0];if(!u||/^https?:/.test(u))continue;assert(existsSync(resolve('web/install-elite',u)),u)}
+ for(const m of h.matchAll(/(?:href|src)="([^"]+)"/g)){const u=m[1].split('#')[0].split('?')[0];if(!u||/^https?:/.test(u))continue;assert(existsSync(resolve('web/install-elite',u)),u)}
  const c=readFileSync('web/install-elite/controller.js','utf8');assert(c.includes("model:'SMK-37 Elite'"));assert(c.includes("navigator.locks.request('smktron-firmware-update'"));
 });
