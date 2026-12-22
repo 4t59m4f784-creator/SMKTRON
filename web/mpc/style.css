@@ -60,3 +60,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffce86;outline-offset:3p
 .features article{border-top:1px solid var(--line);padding-top:12px}
 .features p{margin-top:4px}
 @media(max-width:720px){.duo{grid-template-columns:1fr;gap:32px}.duo .model{width:min(100%,420px);margin:auto}.legend{font-size:12px}.hero .model{margin-top:22px}}
+.live{display:block;position:relative}
+.live canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:6px}
+.key37 canvas{inset:11.9% auto auto 43.12%;width:27%;height:auto;border-radius:1px}
+.transport{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.transport button,.dismiss{min-height:44px;padding:8px 14px;font-weight:620;font-size:14px;border:1px solid #54826d;border-radius:7px}
+.transport button:first-child{background:var(--mint);color:#102b21}
+.transport button:hover,.dismiss:hover{box-shadow:0 0 0 1px var(--mint)}
+.transport[hidden],.live canvas[hidden]{display:none}
+dialog{margin:auto;padding:14px;background:#101916;color:var(--paper);width:min(96vw,145vh,1340px);border:1px solid #54826d;border-radius:14px}
+dialog::backdrop{background:#020806eb}
+.dismiss{display:block;margin:0 0 12px auto}
+@media(max-width:540px){.transport button{font-size:13px;padding:7px 10px}.transport{gap:6px}dialog{padding:8px}}
